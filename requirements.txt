@@ -1,0 +1,11 @@
+# Runtime dependencies (same as pyproject.toml)
+numpy>=1.22
+Pillow>=10.1
+imageio>=2.20
+imageio-ffmpeg>=0.4.7
+
+# Optional: speeds up the attractor, walker and fractal sketches a lot
+numba>=0.56
+
+# Optional: only needed to run the unit tests
+pytest

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perlinfield"
+version = "0.1.0"
+description = "Python port of perlinfieldbot: seeded generative abstract art with image and video output"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.22",
+    "Pillow>=10.1",
+    "imageio>=2.20",
+    "imageio-ffmpeg>=0.4.7",
+]
+
+[project.optional-dependencies]
+fast = ["numba>=0.56"]
+dev = ["pytest"]
+
+[project.scripts]
+perlinfield = "perlinfield.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["perlinfield*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
