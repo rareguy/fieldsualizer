@@ -1,4 +1,4 @@
-# perlinfield
+# fieldsualizer
 
 Seeded, randomly generated abstract art in Python. Every image is a function of a seed, and every
 sketch can also be rendered as a video or GIF. Drawing is done with numpy, so no GPU or window is
