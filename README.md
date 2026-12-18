@@ -4,7 +4,7 @@ Seeded, randomly generated abstract art in Python. Every image is a function of 
 sketch can also be rendered as a video or GIF. Drawing is done with numpy, so no GPU or window is
 needed.
 
-![galaxies](docs/examples/01_basic.gif)
+![galaxies](docs/examples/galaxies.gif)
 
 ## Contents
 
@@ -14,7 +14,7 @@ needed.
 4. [Sketches](#sketches)
 5. [How video works](#how-video-works)
 6. [Parameter reference](#parameter-reference)
-7. [Scenarios, one per parameter](#scenarios)
+7. [Examples, one per sketch](#examples)
 8. [Python API](#python-api)
 9. [Project layout](#project-layout)
 10. [Tests](#tests)
@@ -133,7 +133,8 @@ The output container follows the extension of `-o`: `.mp4`, `.mov`, `.m4v`, `.mk
 The 20-80 Hz amplitude of the audio is measured for every video frame and sets how far the animation
 moves on the way into that frame: bass hits make the picture surge forward, quiet stretches slow it
 almost to a stop. The audio also becomes the soundtrack of the video (`--mute` skips that, and GIF has no
-sound).
+sound). `docs/examples/bass_demo.wav` is a four-second test tone (a 50 Hz pulse twice per second) for trying
+this out.
 
 * The video is as long as the audio, unless you give `--frames` or `--duration`.
 * `speed = floor + boost * bass`, with `bass` in 0..1. The `--audio-floor` (default 0.1) is the speed in
@@ -217,168 +218,183 @@ output `<sketch>_<seed>.mp4`; here `--steps` is per frame), plus:
 `pace` can also be given with `--set pace=...`, and `perlinfield video --pace` is the same thing.
 An unknown option stops the program with a pointer to `perlinfield list`.
 
-## Scenarios
+## Examples
 
-Each scenario is a command you can paste, followed by the GIF it produced. All GIFs here are 256 px at 15 fps
-so they stay small. For real work use a larger `--size` and 30 fps. Run the commands from this folder (they use the
-bundled `./perlinfield.py`). Output lands in `docs/examples/`.
+Each example below shows one sketch, with the GIF it produced and the command that rendered it. All GIFs are
+256 px at 15 fps so they stay small, except `fujii-animated`, which uses 512 px so its coefficient overlay is
+readable. For real work use a larger `--size` and 30 fps. Run the commands from this folder (they use the
+bundled `./perlinfield.py`); output lands in `docs/examples/`.
 
-### 1. Basic video: `sketch`, `--seed`, `--size`, `--frames`, `--fps`, `-o`
+Where a sketch has its own `--set` options, the example uses them and explains their effect. The full list is
+in [Parameter reference](#parameter-reference).
 
-```bash
-./perlinfield.py video galaxies --seed 7 --size 256 --frames 30 --fps 15 -o docs/examples/01_basic.gif
-```
-![basic](docs/examples/01_basic.gif)
-
-A still image of the same seed is `render`, with `--steps` setting the drawing work:
+### `fujii`
 
 ```bash
-./perlinfield.py render galaxies --seed 7 --size 512 --steps 40 -o docs/examples/still_galaxies.png
+./perlinfield.py video fujii --seed 7 --size 256 --frames 30 --fps 15 \
+    --steps 120 --loop -o docs/examples/fujii.gif
 ```
-![still](docs/examples/still_galaxies.png)
+![fujii](docs/examples/fujii.gif)
 
-### 2. Length in seconds and speed: `--duration`, `--pace`
+`fujii` has no sketch-specific `--set` options. The example uses two common video options: `--steps 120`
+doubles the default 60 drawing steps per frame so the faint orbit builds up more fully, and `--loop` closes
+the parameter path so the last frame flows back into the first.
 
-`--duration 2 --fps 15` gives 30 frames and overrides `--frames`. `--pace 0.03` is six times the default
-`hexgrid` pace, so the shapes change quickly.
+### `fujii-animated`
 
 ```bash
-./perlinfield.py video hexgrid --seed 11 --size 256 --duration 2 --fps 15 --pace 0.03 -o docs/examples/02_duration_pace.gif
+./perlinfield.py video fujii-animated --seed 9 --size 512 --frames 30 --fps 15 \
+    --set speed=0.5 --set overlay=True --set prime=True --set rotate_hue=True \
+    -o docs/examples/fujii-animated.gif
 ```
-![duration and pace](docs/examples/02_duration_pace.gif)
+![fujii-animated](docs/examples/fujii-animated.gif)
 
-### 3. Seamless loop: `--loop`
+`speed=0.5` drifts the parameters five times faster than the default `0.1` and turns the hue five times
+faster when hue rotation is enabled. `overlay=True` prints the current amplitude, frequency and power rows
+over the frame (the 512 px canvas keeps that text readable). `prime=True` starts from the orbit's final
+bounding box so the first frame already fits the whole shape; `prime=False` starts with a zero bounding box
+and zooms in as the orbit settles. `rotate_hue=True` turns the palette around the colour wheel during playback.
 
-The pace is nudged so the 40 frames cover a whole number of epochs, and the last frame flows back into the
-first. The command prints how many epochs it used.
+### `galaxies`
 
 ```bash
-./perlinfield.py video galaxies --seed 3 --size 256 --frames 40 --fps 15 --loop -o docs/examples/03_loop.gif
+./perlinfield.py video galaxies --seed 7 --size 256 --frames 30 --fps 15 \
+    -o docs/examples/galaxies.gif
 ```
-![loop](docs/examples/03_loop.gif)
+![galaxies](docs/examples/galaxies.gif)
 
-### 4. Drawing work per frame: `--steps`, `--quality`
+`galaxies` has no sketch-specific `--set` options: the animation morphs the coefficients of all ten
+attractors and the backdrop. It supports the common `--loop` option, and `--pace` controls how quickly the
+discs change.
 
-`--steps 60` sets the steps of every frame directly. `--quality 0.5` scales the amount of drawing in each step.
-More work gives denser, smoother frames and a longer render.
+### `circle`
 
 ```bash
-./perlinfield.py video fujii --seed 5 --size 256 --frames 30 --fps 15 --steps 60 --quality 0.5 -o docs/examples/04_steps_quality.gif
+./perlinfield.py video circle --seed 5 --size 256 --frames 30 --fps 15 \
+    --set trail=150 --set steps_per_frame=3 --set warmup=150 \
+    -o docs/examples/circle.gif
 ```
-![steps and quality](docs/examples/04_steps_quality.gif)
+![circle](docs/examples/circle.gif)
 
-### 5. Time-lapse: `--timelapse`
+The three options control the simulation clock. `trail=150` keeps 150 past steps visible, producing longer
+fading trails than the default 120. `steps_per_frame=3` advances the simulation by three steps between
+frames, controlling how fast the particles move. `warmup=150` runs 150 simulation steps before frame 0 so
+the colonies have already formed.
 
-One picture being drawn from nothing, instead of a morphing sequence.
+### `perlin`
 
 ```bash
-./perlinfield.py video fujii --seed 5 --size 256 --frames 30 --fps 15 --timelapse -o docs/examples/05_timelapse.gif
+./perlinfield.py video perlin --seed 7 --size 256 --frames 30 --fps 15 \
+    -o docs/examples/perlin.gif
 ```
-![timelapse](docs/examples/05_timelapse.gif)
+![perlin](docs/examples/perlin.gif)
 
-### 6. Audio reactive: `--audio`, `--audio-floor`, `--audio-boost`, `--bass-low`, `--bass-high`, `--attack`, `--release`, `--mute`
+`perlin` has no sketch-specific `--set` options. The video morphs the parameters inside its random variation
+formula, which bends the flow field and changes the picture. Common `--loop`, `--pace` and `--audio` options
+apply as usual.
 
-`docs/examples/bass_demo.wav` is a 4 second test tone: a 50 Hz pulse twice per second over a quiet 880 Hz tone. The
-video is 4 seconds because `--frames` and `--duration` are not given. The picture surges on each pulse. `--mute`
-skips the soundtrack. A GIF has none anyway, so with a `.mp4` output you would use `--mute` to keep the video silent.
-
-```bash
-./perlinfield.py video galaxies --seed 7 --size 256 --fps 15 \
-    --audio docs/examples/bass_demo.wav --audio-floor 0.05 --audio-boost 6 \
-    --bass-low 30 --bass-high 70 --attack 0.8 --release 0.2 --mute \
-    -o docs/examples/06_audio_reactive.gif
-```
-![audio reactive](docs/examples/06_audio_reactive.gif)
-
-With your own song and sound, drop `--mute`:
-
-```bash
-./perlinfield.py video hexgrid --seed 42 --audio song.mp3 -o hexgrid.mp4
-```
-
-The stderr line `audio 4.0s, bass envelope mean ..., speed x..` summarises what the analysis measured.
-Keep `--frames` or `--duration` within the audio length (`--fps` times the seconds), otherwise the analysis
-can fail. See [Known issues](#known-issues).
-
-### 7. Drifting attractor: `fujii-animated` with `speed`, `overlay`, `prime`, `rotate_hue`
-
-`speed=0.5` drifts five times faster than the default, `overlay=True` prints the coefficients, `prime=False`
-zooms in from zero as the original did, `rotate_hue=True` turns the colours around the wheel.
-
-```bash
-./perlinfield.py video fujii-animated --seed 4 --size 256 --frames 40 --fps 15 \
-    --set speed=0.5 --set overlay=True --set prime=False --set rotate_hue=True \
-    -o docs/examples/07_fujii_animated.gif
-```
-![fujii-animated](docs/examples/07_fujii_animated.gif)
-
-### 8. Fractal flame: `points`, `search`, `t_step`, `keyframe_every`, `frame_points`
-
-A cheaper search (`search=20`), fast morphing (`t_step=0.3`), and only every 4th frame rendered with the others
-cross-faded (`keyframe_every=4`).
+### `fractal`
 
 ```bash
 ./perlinfield.py video fractal --seed 9 --size 256 --frames 24 --fps 15 \
-    --set points=800000 --set search=20 --set t_step=0.3 --set keyframe_every=4 --set frame_points=400000 \
-    -o docs/examples/08_fractal.gif
+    --set points=1600000 --set search=20 --set t_step=0.3 --set keyframe_every=4 \
+    -o docs/examples/fractal.gif
 ```
-![fractal](docs/examples/08_fractal.gif)
+![fractal](docs/examples/fractal.gif)
 
-### 9. Hexgrid: `label`, `font`
+`points=1600000` sets the sampling budget per fractal for a full still render and also supplies the default
+for `frame_points` (one quarter, or 400,000, here); `frame_points` can override the per-frame count directly.
+`search=20` tries fewer candidate coefficient sets while choosing the fractal structure, making setup faster
+than the default 100. `t_step=0.3` adds 0.3 noise time per video frame (three times the default 0.1), so the
+flames morph more quickly. `keyframe_every=4` renders only every fourth frame and cross-fades the frames in
+between, which cuts render time.
 
-`label=False` hides the seed text. `font=` points at a TrueType font that has arrows and box-drawing glyphs
-(this path is the macOS one; on Linux try `/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf`).
+### `cell`
 
 ```bash
-./perlinfield.py video hexgrid --seed 2 --size 256 --frames 30 --fps 15 \
-    --set label=False --set "font=/System/Library/Fonts/Supplemental/Arial Unicode.ttf" \
-    -o docs/examples/09_hexgrid.gif
+./perlinfield.py video cell --seed 12 --size 256 --frames 30 --fps 15 \
+    --set label=False -o docs/examples/cell.gif
 ```
-![hexgrid](docs/examples/09_hexgrid.gif)
+![cell](docs/examples/cell.gif)
 
-### 10. Walker simulation: `label`, `trail`, `steps_per_frame`, `warmup`, `min_walkers`
+`cell` has one sketch option: `label`. The default `label=True` prints the seed beneath the artwork;
+`label=False` hides it. Video scrolls down through a taller cellular automaton, because switching rules by
+noise is chaotic rather than smoothly interpolated.
 
-Shorter trails (`trail=600`), 40 simulation steps between frames, a short warm-up and at least 60 live lines.
-The defaults (2500, 60, 9000, 100) suit large canvases.
+### `fujii3d`
+
+```bash
+./perlinfield.py video fujii3d --seed 7 --size 256 --frames 24 --fps 15 \
+    -o docs/examples/fujii3d.gif
+```
+![fujii3d](docs/examples/fujii3d.gif)
+
+The video morphs a 3D attractor's coefficients, drive speed and hues. `label=True` (the default) prints the
+seed at the bottom; pass `--set label=False` to hide it. The sketch also supports `--loop`.
+
+### `hexgrid`
+
+```bash
+./perlinfield.py video hexgrid --seed 11 --size 256 --frames 30 --fps 15 --pace 0.02 \
+    --set label=False -o docs/examples/hexgrid.gif
+```
+![hexgrid](docs/examples/hexgrid.gif)
+
+`--pace 0.02` moves four times faster than the `hexgrid` default of 0.005 epochs per frame, so shapes and
+control points change visibly over the clip. `label=False` hides the seed text beneath the artwork. The
+second sketch option is `font`: give a TrueType font path with arrows and box-drawing glyphs (for example
+`--set font=/path/to/font.ttf`) to control which glyphs are drawn. Without it, the sketch checks common
+Arial Unicode, DejaVu Sans and Segoe fonts and omits glyphs if none is found.
+
+### `walker`
 
 ```bash
 ./perlinfield.py video walker --seed 6 --size 256 --frames 30 --fps 15 \
-    --set label=False --set trail=600 --set steps_per_frame=40 --set warmup=1500 --set min_walkers=60 \
-    -o docs/examples/10_walker.gif
+    --set label=False --set trail=600 --set steps_per_frame=40 \
+    --set warmup=1500 --set min_walkers=60 \
+    -o docs/examples/walker.gif
 ```
-![walker](docs/examples/10_walker.gif)
+![walker](docs/examples/walker.gif)
 
-### 11. Circle simulation: `trail`, `steps_per_frame`, `warmup`
+`trail=600` keeps each line visible for 600 simulation steps (shorter than the default 2500, so the branches
+stay crisp at this size). `steps_per_frame=40` runs 40 simulation steps between frames, setting the crawl
+speed. `warmup=1500` grows the first network before frame 0, and `min_walkers=60` respawns lines whenever
+fewer than 60 are alive so the picture does not empty out. `label=False` hides the seed text.
+
+### `watercolor`
 
 ```bash
-./perlinfield.py video circle --seed 8 --size 256 --frames 30 --fps 15 \
-    --set trail=60 --set steps_per_frame=3 --set warmup=40 \
-    -o docs/examples/11_circle.gif
+./perlinfield.py video watercolor --seed 5 --size 256 --frames 24 --fps 15 \
+    -o docs/examples/watercolor.gif
 ```
-![circle](docs/examples/11_circle.gif)
+![watercolor](docs/examples/watercolor.gif)
 
-### 12. Hiding the seed label: `label` on `cell`, `field`, `flow`, `fujii3d`, `watercolor`
+The animation morphs the base polygons and deformation of every translucent layer; the palette is fixed by
+the seed. Its one sketch option is `label`: `label=True` prints the seed under the artwork (as here), and
+`--set label=False` hides it. The sketch supports `--loop`.
 
-The same `--set label=False` works on all five.
+### `field`
 
 ```bash
-./perlinfield.py video cell --seed 12 --size 256 --frames 30 --fps 15 --set label=False -o docs/examples/12_cell_label_off.gif
+./perlinfield.py video field --seed 2 --size 256 --frames 24 --fps 15 \
+    -o docs/examples/field.gif
 ```
-![cell](docs/examples/12_cell_label_off.gif)
+![field](docs/examples/field.gif)
 
-### 13. Python API with a speed curve: `pace`, `set_speed_curve`, `animate`, `write_video`
+The video morphs the flame coefficients, camera and depth-of-field. `label=True` (the default, shown here)
+prints the seed on the artwork; pass `--set label=False` to remove it. The sketch supports `--loop`.
 
-The script is `docs/examples/api_example.py`. The curve starts slow, bursts in the middle and settles again.
+### `flow`
 
 ```bash
-python docs/examples/api_example.py
+./perlinfield.py video flow --seed 5 --size 256 --frames 30 --fps 15 --steps 120 \
+    -o docs/examples/flow.gif
 ```
-![api](docs/examples/13_api_speed_curve.gif)
+![flow](docs/examples/flow.gif)
 
-### Sketches that need no option
-
-`fujii`, `galaxies` and `perlin` only take the common parameters, which scenarios 1 to 6 cover. For example,
-`./perlinfield.py video perlin --seed 5 --size 256 --frames 20 --loop -o perlin.gif`.
+`--steps 120` raises the drawing work per frame from the default 36 steps to 120, giving the particles longer,
+brighter trails as the noise field drifts. `label=True` (the default, shown here) prints the seed at the
+bottom; pass `--set label=False` to hide it. The sketch supports `--loop`.
 
 ## Python API
 
@@ -419,6 +435,9 @@ sk.set_speed_curve(audio.analyse("song.mp3", fps, n).speed)
 write_video(sk.animate(n), "galaxies.mp4", fps=fps)
 audio.add_audio_track("galaxies.mp4", "song.mp3", n / fps)
 ```
+
+A runnable example that saves a still and writes a speed-curve animation is in
+`docs/examples/api_example.py`; run `python docs/examples/api_example.py` from the project folder.
 
 ## Project layout
 

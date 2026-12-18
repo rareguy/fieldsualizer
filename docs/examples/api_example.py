@@ -1,4 +1,4 @@
-"""Python API scenario: pace, make_loop, set_speed_curve, animate, write_video, save.
+"""Python API example: pace, set_speed_curve, animate, write_video, save.
 Run from the project folder:  python docs/examples/api_example.py
 """
 import numpy as np
@@ -14,5 +14,5 @@ frames = 45
 sk = perlinfield.create("galaxies", seed=7, size=256, pace=0.02)    # pace= is the constructor form of --pace
 curve = 0.2 + 4.0 * np.exp(-((np.arange(frames) - 22) / 6.0) ** 2)
 sk.set_speed_curve(curve)
-count = perlinfield.write_video(sk.animate(frames), "docs/examples/13_api_speed_curve.gif", fps=15)
+count = perlinfield.write_video(sk.animate(frames), "docs/examples/api_speed_curve.gif", fps=15)
 print(count, "frames")
